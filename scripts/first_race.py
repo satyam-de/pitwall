@@ -41,11 +41,17 @@ def find_driver(race,code):
         if result["Driver"]["code"]==code:
             return result
 
+
+def compare_driver(race,code_a,code_b):
+    driver_a=find_driver(race,code_a)
+    driver_b=find_driver(race,code_b)
+    for code in (code_a,code_b):
+        r=find_driver(race,code)
+        print(r["Driver"]["familyName"],"started",r["grid"],"finished",r["position"])
+
 race=get_race(2021,22)
-ver=find_driver(race,"VER")
-ham=find_driver(race,"HAM")
-print(ver["Driver"]["familyName"], "started", ver["grid"], "finished", ver["position"])
-print(ham["Driver"]["familyName"], "started", ham["grid"], "finished", ham["position"])
+compare_driver(race,"HAM","VER")
+
 
 print_results(race)
 

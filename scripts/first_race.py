@@ -47,13 +47,14 @@ def find_driver(race,code):
 def compare_driver(race,code_a,code_b):
     a=find_driver(race,code_a)
     b=find_driver(race,code_b)
+    if a is None:
+        raise ValueError(f"Driver {code_a} not found in race {race['raceName']}")
+    if b is None:
+        raise ValueError(f"Driver {code_b} not found in race {race['raceName']}")
     for r in (a,b):
-        if a is None:
-            raise ValueError(f"Driver {code_a} not found in race {race['raceName']}")
-        if b is None:
-            raise ValueError(f"Driver {code_b} not found in race {race['raceName']}")
-        else:
-            print(r["Driver"]["familyName"],race_state(r),"| started ",r["grid"],"| finished ",r["position"])
+        print(r["Driver"]["familyName"],race_state(r),"|started",r["grid"],"|finished",r["position"])
+    print(verdict(a,b))
+
 
 
 def race_state(result):
@@ -65,9 +66,20 @@ def race_state(result):
     if status=="Finished" or status.startswith("+") or status=="Lapped":
         return "Finished"
     return "DNF"
+
+def verdict(a,b):
+    name_a=a["Driver"]["familyName"]
+    name_b=b["Driver"]["familyName"]
+    if race_state(a)=="Finished" and race_state(b)=="Finished":
+        if int(a["position"])<int(b["position"]):
+            return f"{name_a} finished ahead of {name_b}"
+        elif int(a["position"])>int(b["position"]):
+            return f"{name_b} finished ahead of {name_a}"
+    return "No possible verdict, one or both drivers did not finish the race"
     
 
 race=get_race(2026,23)
 compare_driver(race,"HAM","VER")
+compare_driver(race,"BOR","VER")
 print_results(race)
 

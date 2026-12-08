@@ -21,15 +21,17 @@ def print_results(race):
         status=result["status"]
         pos_text=result["positionText"]
         laps=int(result["laps"])
-        finished=status=="Finished" or status.startswith("+")
+        state=race_state(result)
         grid=int(result['grid'])
         change=grid-int(position)
-        if pos_text=="W":
+        if state=="DNS":
             summary=f"DNS {status}"
-        elif not finished:
+        elif state=="DSQ":
+            summary=f"DSQ {status}"
+        elif state=="DNF":
             summary=f"DNF {status}"
         elif change>0:
-            summary=f"gained {change} positions"
+           summary=f"gained {change} positions"
         elif change<0:
             summary=f"lost {-change} positions"
         else:
@@ -43,14 +45,28 @@ def find_driver(race,code):
 
 
 def compare_driver(race,code_a,code_b):
-    driver_a=find_driver(race,code_a)
-    driver_b=find_driver(race,code_b)
     for code in (code_a,code_b):
         r=find_driver(race,code)
         print(r["Driver"]["familyName"],"started",r["grid"],"finished",r["position"])
 
-race=get_race(2021,22)
-compare_driver(race,"HAM","VER")
+
+
+def race_state(result):
+    status=result["status"]
+    if result["positionText"]=="W" and int(result["laps"])==0:
+        return "DNS"
+    if status=="Disqualified":
+        return "DSQ"
+    if status=="Finished" or status.startswith("+") or status=="Lapped":
+        return "Finished"
+    return "DNF"
+    
+
+race=get_race(2023,18)
+print(race["raceName"])
+for code in ("HAM","LEC","VER"):
+    r=find_driver(race,code)
+    print(code,race_state(r),r["positionText"],r["status"])
 
 
 print_results(race)

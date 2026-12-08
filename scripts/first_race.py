@@ -45,10 +45,15 @@ def find_driver(race,code):
 
 
 def compare_driver(race,code_a,code_b):
-    for code in (code_a,code_b):
-        r=find_driver(race,code)
-        print(r["Driver"]["familyName"],"started",r["grid"],"finished",r["position"])
-
+    a=find_driver(race,code_a)
+    b=find_driver(race,code_b)
+    for r in (a,b):
+        if a is None:
+            raise ValueError(f"Driver {code_a} not found in race {race['raceName']}")
+        if b is None:
+            raise ValueError(f"Driver {code_b} not found in race {race['raceName']}")
+        else:
+            print(r["Driver"]["familyName"],race_state(r),"| started ",r["grid"],"| finished ",r["position"])
 
 
 def race_state(result):
@@ -62,12 +67,7 @@ def race_state(result):
     return "DNF"
     
 
-race=get_race(2023,18)
-print(race["raceName"])
-for code in ("HAM","LEC","VER"):
-    r=find_driver(race,code)
-    print(code,race_state(r),r["positionText"],r["status"])
-
-
+race=get_race(2026,23)
+compare_driver(race,"HAM","VER")
 print_results(race)
 
